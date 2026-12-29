@@ -1,0 +1,489 @@
+@import 'tailwindcss';
+
+/* Short landscape screens (phones on their side): the rack docks beside the felt */
+@custom-variant short (@media (orientation: landscape) and (max-height: 500px));
+
+/* ==========================================================================
+   《砌牌室》 Design Tokens & Typography Craft System
+   All colors strictly calibrated in perceptual OKLCH.
+   Concentric radii strictly satisfy R_inner = max(0, R_outer - padding).
+   ========================================================================== */
+
+:root {
+  color-scheme: light;
+
+  /* ── Surface Materiality (Dusty Rose Linen & Porcelain) ── */
+  --surface-canvas: oklch(0.968 0.014 12);
+  --surface-felt: oklch(0.942 0.022 12);
+  --surface-shell: oklch(0.916 0.028 12);
+  --surface-card: oklch(0.986 0.007 12);
+  --surface-tile: oklch(0.996 0.002 15);
+  --surface-tile-edge: oklch(0.805 0.030 12);
+  --border-subtle: oklch(0.865 0.026 12);
+  --border-strong: oklch(0.785 0.036 12);
+
+  /* ── Brand Role: Identification & Primary Action (Kiln-fired Dusty Rose) ── */
+  --rose-brand: oklch(0.535 0.118 10);
+  --rose-brand-hover: oklch(0.485 0.125 10);
+  --rose-brand-active: oklch(0.445 0.125 10);
+  --rose-soft: oklch(0.920 0.038 10);
+  --rose-glow: oklch(0.540 0.118 10 / 0.22);
+  --on-rose: oklch(0.988 0.006 10);
+
+  /* ── Rose-Tinted Neutral Inks ── */
+  --ink-1: oklch(0.220 0.018 12);
+  --ink-2: oklch(0.450 0.022 12);
+  /* ink-3 was 0.565 (≈4.2:1 on canvas, below AA for 11–12px text); 0.515 clears 4.5:1 on canvas, card and felt */
+  --ink-3: oklch(0.515 0.020 12);
+
+  /* ── Data Role: 4 Suits (High-Contrast Perceptually Distinct OKLCH) ── */
+  --suit-red: oklch(0.495 0.225 25);
+  --suit-blue: oklch(0.435 0.195 258);
+  --suit-amber: oklch(0.585 0.188 76);
+  --suit-black: oklch(0.165 0.010 260);
+  --suit-joker: oklch(0.480 0.215 332);
+
+  /* ── Semantic Status Role ── */
+  --status-ok: oklch(0.495 0.105 158);
+  --status-ok-soft: oklch(0.930 0.032 158);
+  --status-warn: oklch(0.540 0.135 58);
+  --status-warn-soft: oklch(0.935 0.040 58);
+  --status-err: oklch(0.500 0.160 22);
+  --status-err-soft: oklch(0.935 0.042 22);
+
+  /* ── Persona (瓷牌小臉) — the face is always porcelain, so its ink is theme-independent ── */
+  --persona-ink: oklch(0.250 0.020 12);
+  --persona-hair: oklch(0.300 0.030 12);
+  --persona-blush: oklch(0.640 0.120 10 / 0.30);
+
+  /* ── Concentric Radii & Padding ── */
+  --pad-card: 6px;
+  --r-card-outer: 24px;
+  --r-card-inner: calc(var(--r-card-outer) - var(--pad-card)); /* 18px */
+
+  --pad-rack: 6px;
+  --r-rack-outer: 20px;
+  --r-rack-inner: calc(var(--r-rack-outer) - var(--pad-rack)); /* 14px */
+
+  --pad-meld: 4px;
+  --r-meld-outer: 14px;
+  --r-tile: calc(var(--r-meld-outer) - var(--pad-meld)); /* 10px */
+  --pad-tile-bevel: 2px;
+  --r-tile-face: calc(var(--r-tile) - var(--pad-tile-bevel)); /* 8px */
+
+  --pad-ctrl: 4px;
+  --r-ctrl-outer: 16px;
+  --r-ctrl-inner: calc(var(--r-ctrl-outer) - var(--pad-ctrl)); /* 12px */
+
+  /* ── Typography Scale, Tracking & Leading ── */
+  --font-sans: 'Plus Jakarta Sans Variable', 'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei UI',
+    system-ui, -apple-system, sans-serif;
+  --font-mono: 'JetBrains Mono Variable', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --tracking-display: -0.028em;
+  --tracking-cjk-title: 0.02em;
+  --tracking-body: 0.01em;
+  --tracking-tile-2digit: -0.045em;
+  --tracking-micro: 0.07em;
+  --tracking-room-code: 0.16em;
+
+  --leading-none: 1;
+  --leading-display: 1.15;
+  --leading-cjk-prose: 1.72;
+
+  /* ── Deterministic Tile Sizing (Zero Layout Shift) ── */
+  --tile-w: 40px;
+  --tile-h: 54px;
+  --tile-font: 19px;
+  --tile-pip: 10px;
+  /* The rack's own copy of the tile size (resolved per breakpoint), so a dense rack can
+     scale from it without a variable referring to itself */
+  --rack-tile-w: var(--tile-w);
+  --rack-tile-h: var(--tile-h);
+  --rack-tile-font: var(--tile-font);
+  --rack-tile-pip: var(--tile-pip);
+
+  /* ── Background-Tinted Soft Shadows (No harsh pure-black drops) ── */
+  --shadow-ambient: 0 12px 32px -12px oklch(0.35 0.045 12 / 0.14);
+  --shadow-tile: 0 2px 0 var(--surface-tile-edge), 0 4px 10px -4px oklch(0.35 0.045 12 / 0.16);
+  --shadow-tile-lift: 0 6px 0 var(--surface-tile-edge), 0 14px 24px -8px oklch(0.35 0.055 12 / 0.26);
+}
+
+@media (min-width: 768px) {
+  :root {
+    --tile-w: 46px;
+    --tile-h: 64px;
+    --tile-font: 22px;
+    --tile-pip: 11px;
+  }
+}
+
+[data-theme='dark'] {
+  color-scheme: dark;
+
+  /* ── Smoked Plum Night Materiality ── */
+  --surface-canvas: oklch(0.180 0.018 10);
+  --surface-felt: oklch(0.215 0.022 10);
+  --surface-shell: oklch(0.250 0.024 10);
+  --surface-card: oklch(0.228 0.020 10);
+  --surface-tile: oklch(0.985 0.004 15);
+  --surface-tile-edge: oklch(0.720 0.028 12);
+  --border-subtle: oklch(0.320 0.026 10);
+  --border-strong: oklch(0.410 0.032 10);
+
+  --rose-brand: oklch(0.715 0.115 10);
+  --rose-brand-hover: oklch(0.765 0.108 10);
+  --rose-brand-active: oklch(0.665 0.118 10);
+  --rose-soft: oklch(0.305 0.046 10);
+  --rose-glow: oklch(0.715 0.115 10 / 0.28);
+  --on-rose: oklch(0.170 0.018 10);
+
+  --ink-1: oklch(0.945 0.010 12);
+  --ink-2: oklch(0.755 0.016 12);
+  --ink-3: oklch(0.640 0.018 12);
+
+  --status-ok: oklch(0.720 0.105 158);
+  --status-ok-soft: oklch(0.260 0.035 158);
+  --status-warn: oklch(0.750 0.125 60);
+  --status-warn-soft: oklch(0.280 0.042 60);
+  --status-err: oklch(0.715 0.145 22);
+  --status-err-soft: oklch(0.275 0.048 22);
+
+  /* Hair a step lighter so the silhouette still reads against the plum canvas */
+  --persona-hair: oklch(0.400 0.035 12);
+
+  --shadow-ambient: 0 16px 36px -12px oklch(0.08 0.02 10 / 0.55);
+  --shadow-tile: 0 2px 0 var(--surface-tile-edge), 0 4px 10px -2px oklch(0.08 0.02 10 / 0.45);
+  --shadow-tile-lift: 0 6px 0 var(--surface-tile-edge), 0 16px 28px -6px oklch(0.08 0.02 10 / 0.65);
+}
+
+/* ── Global Typography & Layout Stability ── */
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  background-color: var(--surface-canvas);
+  color: var(--ink-1);
+  font-family: var(--font-sans);
+  font-kerning: normal;
+  font-feature-settings: 'kern' 1;
+  letter-spacing: var(--tracking-body);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  overscroll-behavior: none;
+}
+
+/* ── Craft Utility Classes ── */
+.tabular-nums {
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+.font-mono-code {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+.tile-numeral-tight {
+  font-kerning: normal;
+  font-feature-settings: 'kern' 1, 'tnum' 1;
+  letter-spacing: var(--tracking-tile-2digit);
+}
+
+.optical-center {
+  transform: translateY(-2%);
+}
+
+.prose-cjk {
+  max-width: 32rem;
+  line-height: var(--leading-cjk-prose);
+  text-wrap: pretty;
+}
+
+.heading-balance {
+  line-height: var(--leading-display);
+  text-wrap: balance;
+}
+
+/* ── Concentric Double-Bezel Containers ──
+   design-check 3.1：陰影、框線、圓角、底色最多擇一兩樣。
+   托盤只留「底色＋圓角」；陰影只給真的浮在畫面上的東西（對話框、下拉選單）。 */
+.bezel-card-outer {
+  background: var(--surface-shell);
+  border-radius: var(--r-card-outer);
+  padding: var(--pad-card);
+}
+
+.bezel-float {
+  box-shadow: var(--shadow-ambient);
+}
+
+.bezel-card-inner {
+  background: var(--surface-card);
+  border-radius: var(--r-card-inner);
+}
+
+.bezel-rack-outer {
+  background: var(--surface-shell);
+  border-radius: var(--r-rack-outer);
+  padding: var(--pad-rack);
+}
+
+/* The rack groove: recessed felt, same inset as every input slot */
+.bezel-rack-inner {
+  background: var(--surface-felt);
+  border-radius: var(--r-rack-inner);
+  box-shadow: inset 0 1px 3px oklch(0.3 0.03 12 / 0.08);
+}
+
+.bezel-ctrl-outer {
+  background: var(--surface-shell);
+  border-radius: var(--r-ctrl-outer);
+  padding: var(--pad-ctrl);
+}
+
+.bezel-ctrl-inner {
+  border-radius: var(--r-ctrl-inner);
+}
+
+.meld-tray {
+  background: var(--surface-felt);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--r-meld-outer);
+  padding: var(--pad-meld);
+}
+
+@layer base {
+  /* One visible focus ring for every control (design-check 6.4 狀態) */
+  :focus-visible {
+    outline: 2px solid var(--rose-brand);
+    outline-offset: 2px;
+  }
+}
+
+/* ── Shape roles (design-check 6.4) ──────────────────────────────────────
+   動作  圓角矩形；圓角隨高度分級 52/48→14、44→12、36→10、24→7。
+         主要＝胭脂填色（一個畫面只有一顆）；次要＝瓷白底＋描邊；
+         工具＝瓷白底＋淡描邊；再次要＝只有字。
+   切換  托盤裡浮起的瓷片（分段控制）／凹槽裡滑動的瓷鈕（開關），
+         都來自「牌放進牌架」這個動作。
+   狀態  字＋一個小記號（圓點或牌友的表情），不加外框、不做膠囊。
+   輸入  凹槽：牌墊底色＋內陰影，和牌架的溝同一種做法。
+   牌桌上的牌與牌組是遊戲物件，不參與這套分工。                        */
+@layer components {
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+    white-space: nowrap;
+    font-weight: 700;
+    transition:
+      background-color 0.15s,
+      color 0.15s,
+      border-color 0.15s,
+      transform 0.1s;
+  }
+  .btn:active:not(:disabled) {
+    transform: scale(0.98);
+  }
+  .btn:disabled {
+    cursor: not-allowed;
+    opacity: 0.5;
+  }
+
+  .btn-lg {
+    min-height: 52px;
+    border-radius: 14px;
+    padding: 0 1.25rem;
+    font-size: 15px;
+  }
+  .btn-md {
+    min-height: 48px;
+    border-radius: 14px;
+    padding: 0 1rem;
+    font-size: 14px;
+  }
+  .btn-sm {
+    min-height: 36px;
+    border-radius: 10px;
+    padding: 0 0.75rem;
+    font-size: 12px;
+  }
+  .btn-xs {
+    min-height: 24px;
+    border-radius: 7px;
+    padding: 0 0.55rem;
+    font-size: 11px;
+    line-height: 1;
+  }
+  .btn-icon {
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+  }
+  .btn-icon-text {
+    min-height: 44px;
+    border-radius: 12px;
+    padding: 0 0.8rem;
+    font-size: 13px;
+  }
+
+  .btn-primary {
+    background: var(--rose-brand);
+    color: var(--on-rose);
+  }
+  .btn-primary:hover:not(:disabled) {
+    background: var(--rose-brand-hover);
+  }
+  .btn-primary:active:not(:disabled) {
+    background: var(--rose-brand-active);
+  }
+
+  .btn-secondary {
+    background: var(--surface-card);
+    color: var(--ink-1);
+    border: 1px solid var(--border-strong);
+  }
+  .btn-secondary:hover:not(:disabled) {
+    border-color: var(--rose-brand);
+    color: var(--rose-brand);
+  }
+
+  .btn-utility {
+    background: var(--surface-card);
+    color: var(--ink-2);
+    border: 1px solid var(--border-subtle);
+    font-weight: 600;
+  }
+  .btn-utility:hover:not(:disabled) {
+    color: var(--rose-brand);
+  }
+
+  .btn-text {
+    background: transparent;
+    color: var(--ink-2);
+    font-weight: 600;
+  }
+  .btn-text:hover:not(:disabled) {
+    background: var(--surface-felt);
+    color: var(--ink-1);
+  }
+
+  /* 輸入：凹槽 */
+  .input-slot {
+    background: var(--surface-felt);
+    border: 1px solid var(--border-subtle);
+    box-shadow: inset 0 1px 2px oklch(0.3 0.03 12 / 0.1);
+    color: var(--ink-1);
+    transition:
+      border-color 0.15s,
+      box-shadow 0.15s;
+  }
+  .input-slot:focus,
+  .input-slot:focus-within {
+    outline: none;
+    border-color: var(--rose-brand);
+    box-shadow:
+      inset 0 1px 2px oklch(0.3 0.03 12 / 0.1),
+      0 0 0 3px var(--rose-glow);
+  }
+
+  /* 切換：托盤裡的瓷片 */
+  .seg {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: 1fr;
+    gap: 2px;
+    background: var(--surface-shell);
+    border-radius: var(--r-ctrl-outer);
+    padding: var(--pad-ctrl);
+  }
+  .seg-item {
+    min-height: 40px;
+    border-radius: var(--r-ctrl-inner);
+    padding: 0 0.7rem;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--ink-2);
+    white-space: nowrap;
+    transition:
+      background-color 0.15s,
+      color 0.15s;
+  }
+  .seg-item:hover {
+    color: var(--ink-1);
+  }
+  .seg-item[aria-checked='true'] {
+    background: var(--surface-card);
+    color: var(--rose-brand);
+    box-shadow: 0 1px 0 var(--surface-tile-edge);
+  }
+
+  /* 狀態：字＋小記號 */
+  .status-dot {
+    display: inline-block;
+    width: 6px;
+    height: 6px;
+    flex-shrink: 0;
+    border-radius: 9999px;
+  }
+
+  /* Small type-label above a control, e.g. 你的暱稱 */
+  .field-label {
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    color: var(--ink-2);
+  }
+}
+
+/* ── Safe-Area Padding Utilities ── */
+.safe-top {
+  padding-top: max(0.55rem, env(safe-area-inset-top));
+}
+
+.safe-bottom {
+  padding-bottom: max(0.55rem, env(safe-area-inset-bottom));
+}
+
+.safe-x {
+  padding-left: max(0.75rem, env(safe-area-inset-left));
+  padding-right: max(0.75rem, env(safe-area-inset-right));
+}
+
+/* ── Subtle Scrollbar for Tabletop & Sheets ── */
+.subtle-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-strong) transparent;
+}
+
+.subtle-scroll::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+.subtle-scroll::-webkit-scrollbar-thumb {
+  background: var(--border-strong);
+  border-radius: 9999px;
+}
+
+/* ── Landscape Phone Optimization (Compact Height <= 500px) ── */
+@media (max-height: 500px) and (orientation: landscape) {
+  :root {
+    --tile-w: 36px;
+    --tile-h: 48px;
+    --tile-font: 17px;
+    --tile-pip: 9px;
+  }
+}
+
+/* ── Reduced Motion ── */
+@media (prefers-reduced-motion: reduce) {
+  .btn:active:not(:disabled) {
+    transform: none;
+  }
+}
